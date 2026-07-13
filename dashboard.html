@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFHS Dashboard - Simple Hinglish Insights</title>
+  <meta name="description" content="A clean Hinglish dashboard that turns NFHS data into simple public insights." />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f5f7;
+      --surface: rgba(255, 255, 255, 0.76);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --text: #111114;
+      --muted: rgba(17, 17, 20, 0.66);
+      --line: rgba(17, 17, 20, 0.08);
+      --accent: #0a84ff;
+      --good: #0d9f6e;
+      --warn: #c48a00;
+      --bad: #d64545;
+      --shadow: 0 24px 60px rgba(17, 17, 20, 0.08);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(10, 132, 255, 0.11), transparent 30%),
+        radial-gradient(circle at 90% 0%, rgba(13, 159, 110, 0.08), transparent 26%),
+        linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 55%, #ececf0 100%);
+      line-height: 1.45;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 18px 0 44px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin-top: 8px;
+      padding: 14px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(17, 17, 20, 0.08);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 28px rgba(17, 17, 20, 0.05);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #7dd3fc);
+      box-shadow: 0 0 18px rgba(10, 132, 255, 0.35);
+    }
+
+    .topbar nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .topbar nav a {
+      padding: 9px 14px;
+      border-radius: 999px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .topbar nav a:hover,
+    .topbar nav a.active {
+      background: rgba(17, 17, 20, 0.05);
+      color: var(--text);
+    }
+
+    .nav-cta {
+      min-height: 38px;
+      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgba(17, 17, 20, 0.94);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 22px rgba(17, 17, 20, 0.14);
+      white-space: nowrap;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: stretch;
+      padding: 28px 0 18px;
+      min-height: calc(100vh - 100px);
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-copy {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(10, 132, 255, 0.12), transparent 70%);
+      right: -120px;
+      top: -100px;
+      pointer-events: none;
+      animation: drift 10s ease-in-out infinite;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(17, 17, 20, 0.04);
+      border: 1px solid rgba(17, 17, 20, 0.06);
+      color: var(--muted);
+      font-size: 0.82rem;
+      width: fit-content;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 12ch;
+      font-size: clamp(3rem, 7.6vw, 6.6rem);
+      line-height: 0.93;
+      letter-spacing: -0.08em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 56ch;
+      font-size: clamp(1.03rem, 1.4vw, 1.16rem);
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--accent); color: #fff; box-shadow: 0 14px 30px rgba(10, 132, 255, 0.25); }
+    .button-secondary { background: rgba(255, 255, 255, 0.82); border: 1px solid var(--line); }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(17, 17, 20, 0.07);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.22rem;
+      letter-spacing: -0.05em;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-side .headline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-side .headline h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-side .headline span {
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stack-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(17, 17, 20, 0.08);
+    }
+
+    .stack-card .kicker {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .stack-card .value {
+      margin-top: 8px;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.07em;
+    }
+
+    .stack-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .section {
+      padding: 10px 0 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin: 12px 0 16px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      letter-spacing: -0.06em;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 58ch;
+      color: var(--muted);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 34px rgba(17, 17, 20, 0.05);
+    }
+
+    .card .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .card .main {
+      margin: 12px 0 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+    }
+
+    .card .delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .delta.good { color: var(--good); background: rgba(13, 159, 110, 0.1); }
+    .delta.warn { color: var(--warn); background: rgba(196, 138, 0, 0.1); }
+    .delta.bad { color: var(--bad); background: rgba(214, 69, 69, 0.1); }
+
+    .bars {
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(17, 17, 20, 0.08);
+    }
+
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .bar-top strong {
+      font-size: 1rem;
+      letter-spacing: -0.03em;
+    }
+
+    .bar-top span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 10px;
+      background: rgba(17, 17, 20, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--width, 50%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), #7dd3fc);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1100ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .bar-fill.inview { transform: scaleX(1); }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mini {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(17, 17, 20, 0.08);
+    }
+
+    .mini .kicker {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .mini strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.28rem;
+      letter-spacing: -0.05em;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .insight {
+      padding: 20px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: 0 14px 34px rgba(17, 17, 20, 0.05);
+    }
+
+    .insight .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(17, 17, 20, 0.05);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .insight h3 {
+      margin: 14px 0 8px;
+      font-size: 1.2rem;
+      letter-spacing: -0.04em;
+    }
+
+    .insight p,
+    .insight li,
+    .note {
+      color: var(--muted);
+    }
+
+    .insight ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .footer {
+      margin-top: 16px;
+      padding: 22px 0 6px;
+      color: rgba(17, 17, 20, 0.54);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: reveal 0.85s ease forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -12px, 0) scale(1.05); }
+    }
+
+    @media (max-width: 1020px) {
+      .hero,
+      .grid-4,
+      .grid-3,
+      .compare,
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero,
+      .grid-3,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: start;
+        border-radius: 28px;
+      }
+
+      .topbar nav { justify-content: flex-start; }
+    }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 20px, 1240px); }
+      .topbar { padding: 12px 14px; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: start; }
+      .button, .nav-cta { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand reveal">
+        <span class="brand-mark"></span>
+        NFHS Dashboard
+      </div>
+      <nav class="reveal delay-1" aria-label="Primary">
+        <a class="active" href="#overview">Overview</a>
+        <a href="#better">Sudhaar</a>
+        <a href="#concern">Concern</a>
+        <a href="#meaning">Meaning</a>
+      </nav>
+      <a class="nav-cta reveal delay-1" href="index.html">Home</a>
+    </header>
+
+    <main>
+      <section class="hero" id="overview">
+        <article class="panel hero-copy reveal delay-1">
+          <div>
+            <div class="eyebrow">NFHS-5 vs NFHS-4, simple Hinglish mein</div>
+            <h1>Data ka seedha matlab: kahan life better hui, aur kahan abhi kaam baaki hai.</h1>
+            <p>
+              Ye dashboard public ke liye banaya gaya hai. Isme jargon kam hai, simple meaning zyada hai. Aapko ek glance mein pata chalega ki basic facilities improve hui hain, lekin child nutrition aur anaemia abhi bhi serious issue hain.
+            </p>
+          </div>
+
+          <div>
+            <div class="cta-row">
+              <a class="button button-primary" href="#better">See improvements</a>
+              <a class="button button-secondary" href="#concern">See risks</a>
+            </div>
+            <div class="summary" style="margin-top: 16px;">
+              <div class="stat">
+                <strong>+23.1</strong>
+                <span>Improved sanitation ka biggest jump</span>
+              </div>
+              <div class="stat">
+                <strong>76.5%</strong>
+                <span>12-23 months ke bachche fully vaccinated</span>
+              </div>
+              <div class="stat">
+                <strong>72.6%</strong>
+                <span>Children anaemia abhi sabse heavy concern</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel hero-side reveal delay-2">
+          <div class="headline">
+            <h2>Aaj ka overall gist</h2>
+            <span>Total India</span>
+          </div>
+          <div class="stack">
+            <div class="stack-card">
+              <div class="kicker">Good news</div>
+              <div class="value">Basic cheezein better</div>
+              <p>Bijli, paani, sanitation aur clean cooking fuel me noticeable improvement hai. Matlab ghar ki daily life thodi safer aur cleaner hui hai.</p>
+            </div>
+            <div class="stack-card">
+              <div class="kicker">Big concern</div>
+              <div class="value">Nutrition weak hai</div>
+              <p>Children ke liye diet, anaemia, stunting aur wasting abhi bhi serious problem hai. Ye sirf hospital ka issue nahi, ghar ki plate ka issue bhi hai.</p>
+            </div>
+            <div class="stack-card">
+              <div class="kicker">Public takeaway</div>
+              <div class="value">Survival se better living</div>
+              <p>India ka picture mixed hai. Infrastructure aur service delivery improve ho rahi hai, but health quality me abhi long road hai.</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section" id="better">
+        <div class="section-head">
+          <div>
+            <h2>Kahan sudhaar hua</h2>
+            <p>Ye wahi jagah hain jahan NFHS-5 ne NFHS-4 ke comparison mein clear improvement dikhaya.</p>
+          </div>
+        </div>
+        <div class="grid-4">
+          <article class="card reveal">
+            <div class="label">Improved sanitation</div>
+            <div class="main">77.8% vs 54.7%</div>
+            <div class="delta good">+23.1 points</div>
+          </article>
+          <article class="card reveal delay-1">
+            <div class="label">Clean cooking fuel</div>
+            <div class="main">72.9% vs 56.1%</div>
+            <div class="delta good">+16.8 points</div>
+          </article>
+          <article class="card reveal delay-2">
+            <div class="label">Institutional births</div>
+            <div class="main">95.3% vs 84.9%</div>
+            <div class="delta good">+10.4 points</div>
+          </article>
+          <article class="card reveal delay-3">
+            <div class="label">Full vaccination</div>
+            <div class="main">76.5% vs 66.0%</div>
+            <div class="delta good">+10.5 points</div>
+          </article>
+        </div>
+
+        <div class="bars" style="margin-top: 16px;">
+          <div class="bar-row reveal">
+            <div class="bar-top"><strong>Ghar ki basic facilities</strong><span>Bijli 99.6%, paani 91.8%, sanitation 77.8%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="77.8"></div></div>
+          </div>
+          <div class="bar-row reveal delay-1">
+            <div class="bar-top"><strong>Ladkiyon ki schooling</strong><span>Girls age 6+ ever attended school 66.8%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="66.8"></div></div>
+          </div>
+          <div class="bar-row reveal delay-2">
+            <div class="bar-top"><strong>Safe delivery path</strong><span>MCP card 97%, first trimester ANC 79.4%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-width="97"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="concern">
+        <div class="section-head">
+          <div>
+            <h2>Kahan tension abhi bhi hai</h2>
+            <p>Ye numbers simple language mein batate hain: kuch sectors me progress hai, lekin health aur nutrition me risk abhi high hai.</p>
+          </div>
+        </div>
+        <div class="grid-4">
+          <article class="card reveal">
+            <div class="label">Child anaemia</div>
+            <div class="main">72.6%</div>
+            <div class="delta bad">Har 10 me se lagbhag 7 bachche</div>
+          </article>
+          <article class="card reveal delay-1">
+            <div class="label">Children wasted</div>
+            <div class="main">21.5%</div>
+            <div class="delta warn">Severe thinness ka issue</div>
+          </article>
+          <article class="card reveal delay-2">
+            <div class="label">Women anaemia</div>
+            <div class="main">58.0%</div>
+            <div class="delta warn">Half se zyada women affected</div>
+          </article>
+          <article class="card reveal delay-3">
+            <div class="label">Adequate diet 6-23 months</div>
+            <div class="main">11.8%</div>
+            <div class="delta bad">Nutritious feeding bahut kam</div>
+          </article>
+        </div>
+
+        <div class="compare" style="margin-top: 16px;">
+          <article class="panel hero-side reveal">
+            <div class="headline"><h2>Ek aur red flag</h2><span>Health behavior</span></div>
+            <div class="stack-card" style="background: rgba(255,255,255,0.86);">
+              <div class="kicker">Birth sex ratio</div>
+              <div class="value">974 girls per 1,000 boys</div>
+              <p>Ye number decline hua hai. Simple Hindi mein: betiyon ke birth ratio par nazar rakhni zaroori hai.</p>
+            </div>
+          </article>
+          <article class="panel hero-side reveal delay-1">
+            <div class="headline"><h2>Family level risk</h2><span>Easy to understand</span></div>
+            <div class="stack-card" style="background: rgba(255,255,255,0.86);">
+              <div class="kicker">What this means</div>
+              <div class="value">Plate + care + checkups</div>
+              <p>Sirf hospital nahi, ghar ka diet, timely checkup aur prevention bhi matter karta hai. Isi mix se real improvement aati hai.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="meaning">
+        <div class="section-head">
+          <div>
+            <h2>Public ke liye iska matlab</h2>
+            <p>Teen simple lines me samjho: basic infrastructure better, maternal care better, but child nutrition aur anaemia abhi bhi top priority hain.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="insight reveal">
+            <div class="tag">1. Ghar level</div>
+            <h3>Bijli, paani aur toilet me improvement ka asar daily life par dikhta hai.</h3>
+            <p>Ye sirf comfort nahi, health aur dignity dono ka matter hai.</p>
+          </article>
+          <article class="insight reveal delay-1">
+            <div class="tag">2. Maa aur bachcha</div>
+            <h3>Delivery aur vaccination me progress hui hai, but nutrition gap abhi bada hai.</h3>
+            <ul>
+              <li>Hospital delivery zyada safe hoti ja rahi hai.</li>
+              <li>Bachchon ka proper diet abhi weak point hai.</li>
+            </ul>
+          </article>
+          <article class="insight reveal delay-2">
+            <div class="tag">3. Action point</div>
+            <h3>Policy ka next step numbers nahi, outcomes hone chahiye.</h3>
+            <p>Aane wale time me focus hona chahiye anaemia, child nutrition, and healthier food habits par.</p>
+          </article>
+        </div>
+        <p class="note" style="margin-top: 14px;">Source: Your CSV (NFHS-5 2019-20 vs NFHS-4 2015-16, Total India)</p>
+      </section>
+    </main>
+
+    <footer class="footer">Simple dashboard, simple meaning, public ke liye.</footer>
+  </div>
+
+  <script>
+    const fills = document.querySelectorAll('.bar-fill');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('inview');
+      });
+    }, { threshold: 0.35 });
+
+    fills.forEach((fill) => {
+      const width = Math.max(0, Math.min(100, Number(fill.dataset.width || 0)));
+      fill.style.setProperty('--width', `${width}%`);
+      observer.observe(fill);
+    });
+  </script>
+</body>
+</html>
